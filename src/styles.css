@@ -35,6 +35,13 @@
   --accent-tint: rgba(41, 151, 255, 0.16);
   --selection-edge: var(--accent);
 
+  /* Status colors communicate meaning, never surface depth. */
+  --status-danger: #ff7777;
+  --status-danger-wash: rgba(255, 92, 92, 0.14);
+  --status-warning: #ffd27a;
+  --status-warning-wash: rgba(255, 214, 10, 0.16);
+  --status-success: #71d9a4;
+
   --radius: 8px;
   --font-ui: "Satoshi", "Atkinson Hyperlegible", sans-serif;
   --font-code: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
@@ -498,11 +505,11 @@ body {
 }
 
 .item-menu-popup button.is-danger {
-  color: #d7d7dc;
+  color: var(--status-danger);
 }
 
 .item-menu-popup button.is-danger:hover {
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--status-danger-wash);
 }
 
 .sidebar-empty {
@@ -534,15 +541,15 @@ body {
   height: 16px;
   margin-left: auto;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.10);
-  color: #d8d8dd;
+  background: var(--status-warning-wash);
+  color: var(--status-warning);
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
 }
 
 .sidebar-item.has-warning svg {
-  color: #d8d8dd;
+  color: var(--status-warning);
 }
 
 /* ---------- Settings dialog ---------- */
@@ -826,7 +833,7 @@ body {
 }
 
 .settings-error {
-  color: #dedee2;
+  color: var(--status-danger);
 }
 
 
@@ -1045,11 +1052,11 @@ body {
 }
 
 .trash-action.is-danger {
-  color: #d7d7dc;
+  color: var(--status-danger);
 }
 
 .trash-action.is-danger:hover {
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--status-danger-wash);
 }
 
 .trash-banner {
@@ -1065,17 +1072,17 @@ body {
 
 .trash-empty-button {
   padding: 4px 9px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 119, 119, 0.38);
   border-radius: 6px;
   background: transparent;
-  color: #d7d7dc;
+  color: var(--status-danger);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
 }
 
 .trash-empty-button:hover {
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--status-danger-wash);
 }
 
 .note-list-empty {
@@ -1169,7 +1176,7 @@ body {
 }
 
 .note-save-status.is-attention-needed {
-  color: #e1e1e5;
+  color: var(--status-danger);
 }
 
 .note-title {
@@ -1255,11 +1262,11 @@ body {
 }
 
 .editor-dock-button.is-danger {
-  color: #d7d7dc;
+  color: var(--status-danger);
 }
 
 .editor-dock-button.is-danger:hover {
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--status-danger-wash);
 }
 
 .note-editor-dock-separator {
