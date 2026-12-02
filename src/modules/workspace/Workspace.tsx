@@ -2,7 +2,7 @@
  * Private: the three-column shell.
  *
  * Layout and shortcuts live here; state, selection and auto-save live in the
- * controller. There is deliberately no save button and no save indicator.
+ * controller. Save feedback is rendered beside the open note title.
  */
 import {
   memo,
@@ -1083,13 +1083,26 @@ export function Workspace({ store, attachments, onController, onOpenSettings, ho
                   aria-label="Note title"
                   onChange={(event) => controller.setTitle(event.target.value)}
                 />
-                {selectedSummary === undefined ? null : (
-                  <p className="note-timestamp">
-                    {selectedSummary.created === selectedSummary.modified
-                      ? `Edited ${formatModified(selectedSummary.modified)}`
-                      : `Created ${formatModified(selectedSummary.created)} · Edited ${formatModified(selectedSummary.modified)}`}
+                <div className="note-heading-meta">
+                  {selectedSummary === undefined ? null : (
+                    <p className="note-timestamp">
+                      {selectedSummary.created === selectedSummary.modified
+                        ? `Edited ${formatModified(selectedSummary.modified)}`
+                        : `Created ${formatModified(selectedSummary.created)} · Edited ${formatModified(selectedSummary.modified)}`}
+                    </p>
+                  )}
+                  <p
+                    className={`note-save-status is-${state.saveStatus}`}
+                    role="status"
+                    aria-live="polite"
+                  >
+                    {state.saveStatus === "saving"
+                      ? "Saving…"
+                      : state.saveStatus === "attention-needed"
+                        ? "Not saved · edits remain here"
+                        : "Saved"}
                   </p>
-                )}
+                </div>
               </div>
               <ActionMenu
                 label={selected.title || "New Note"}

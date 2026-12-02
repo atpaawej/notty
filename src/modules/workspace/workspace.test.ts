@@ -194,6 +194,28 @@ describe("capture", () => {
     await workspace.flush();
   });
 
+  it("reports save success and persistence failure through the workspace state", async () => {
+    const backingStore = makeStore(vaultRoot);
+    const successful = createWorkspace(backingStore, options());
+    await successful.ready;
+    await successful.createNote();
+    expect(successful.getState().saveStatus).toBe("saving");
+    await successful.flush();
+    expect(successful.getState().saveStatus).toBe("saved");
+
+    const failedStore: NoteStore = {
+      ...backingStore,
+      save: async () => {
+        throw new Error("disk is full");
+      },
+    };
+    const failed = createWorkspace(failedStore, options());
+    await failed.ready;
+    await failed.createNote();
+    await failed.flush();
+    expect(failed.getState().saveStatus).toBe("attention-needed");
+  });
+
   it("creates a fresh empty note every time", async () => {
     const workspace = createWorkspace(makeStore(vaultRoot), options());
     await workspace.ready;

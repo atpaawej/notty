@@ -83,6 +83,8 @@ export interface WorkspaceState {
   readonly searching: boolean;
   /** False while the initial list is still being read. */
   readonly ready: boolean;
+  /** Persistence outcome for the currently open note. */
+  readonly saveStatus: "saved" | "saving" | "attention-needed";
 }
 
 export interface WorkspaceOptions {
@@ -297,6 +299,7 @@ export function createWorkspace(
     searchResults: [],
     searching: false,
     ready: false,
+    saveStatus: "saved",
   };
   /** Every known note, including archived and other folders. */
   let allNotes: ReadonlyArray<NoteSummary> = [];
@@ -345,6 +348,7 @@ export function createWorkspace(
       ),
       selectedId: note.id,
       selected: editorNote(note),
+      saveStatus: "saving",
     });
   };
 
@@ -372,18 +376,38 @@ export function createWorkspace(
         trashNotes,
       ),
       ...(isDraft
-        ? { selectedId: saved.note.id, selected: editorNote(saved.note) }
+        ? {
+            selectedId: saved.note.id,
+            selected: editorNote(saved.note),
+            saveStatus: "saved" as const,
+          }
         : {}),
     });
   };
 
   const enqueue = (save: PendingSave): void => {
+    if (draft?.id === save.note.id) {
+      update({ ...state, saveStatus: "saving" });
+    }
     chain = chain
       .then(() => store.save(save.note, save.folder))
-      .then(() => undefined)
+      .then(() => {
+        if (
+          draft?.id === save.note.id &&
+          draft.modified === save.note.modified &&
+          !(pending?.note.id === save.note.id)
+        ) {
+          update({ ...state, saveStatus: "saved" });
+        }
+      })
       .catch((cause: unknown) => {
-        // No save UI exists, so a failed write is only reported to the
-        // console. The draft stays in memory and the next edit retries.
+        if (
+          draft?.id === save.note.id &&
+          draft.modified === save.note.modified &&
+          !(pending?.note.id === save.note.id)
+        ) {
+          update({ ...state, saveStatus: "attention-needed" });
+        }
         console.warn("Notty could not save a note", cause);
       });
   };
@@ -646,6 +670,7 @@ export function createWorkspace(
       selectedView: "all",
       showArchived: false,
       ready: true,
+      saveStatus: "saving",
     });
 
     // The note exists in the list before this write lands, so the first
@@ -671,6 +696,7 @@ export function createWorkspace(
         ...state,
         selectedId: found.note.id,
         selected: editorNote(found.note),
+        saveStatus: "saved",
       });
     } catch (cause) {
       console.warn("Notty could not open a note", cause);
@@ -1161,6 +1187,7 @@ export function createWorkspace(
         ...state,
         selectedId: found.note.id,
         selected: editorNote(found.note),
+        saveStatus: "saved",
       });
     } catch (cause) {
       console.warn("Notty could not read the note list", cause);

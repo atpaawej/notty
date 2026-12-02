@@ -1,3 +1,7 @@
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/400-italic.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+
 /*
  * Notty — Apple-clean dark theme.
  * 60% surfaces (deep charcoal / neutral darks) · 30% structure & text (soft whites, hairlines)
@@ -65,15 +69,7 @@ body,
 }
 
 body {
-  font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    "SF Pro Text",
-    "Inter",
-    "Segoe UI",
-    system-ui,
-    "Noto Sans",
-    sans-serif;
+  font-family: "Atkinson Hyperlegible", sans-serif;
   font-size: 13px;
   line-height: 1.4;
   color: var(--text-primary);
@@ -241,6 +237,28 @@ body {
   color: var(--accent);
 }
 
+@keyframes menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* ---------- Contextual action menu ---------- */
 
 .item-menu {
@@ -286,6 +304,8 @@ body {
 
 .item-menu-popup {
   position: fixed;
+  transform-origin: top right;
+  animation: menu-enter 110ms ease-out both;
   z-index: 50;
   display: flex;
   flex-direction: column;
@@ -930,10 +950,31 @@ body {
   background: var(--selection);
 }
 
-.note-timestamp {
+.note-heading-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 18px;
+}
+
+.note-timestamp,
+.note-save-status {
   margin: -8px 0 0;
   color: var(--text-secondary);
   font-size: 11px;
+}
+
+.note-save-status {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.note-save-status.is-saving {
+  color: var(--text-secondary);
+}
+
+.note-save-status.is-attention-needed {
+  color: #ffd60a;
 }
 
 .note-title {
