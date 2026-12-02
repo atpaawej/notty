@@ -8,39 +8,50 @@
  */
 
 :root {
-  /* Zeron-inspired role tokens: deep shell, raised browsing surface, inset reading area. */
-  --surface-shell: #17181a;
-  --surface-sidebar: #1d1e20;
-  --surface-list: #292a2d;
-  --surface-editor: #202123;
-  --surface-raised: #343538;
-  --surface-well: rgba(0, 0, 0, 0.2);
+  /* Duskbot-inspired dark family: a black frame around progressively raised planes. */
+  --surface-shell: #121212;
+  --surface-sidebar: #171717;
+  --surface-list: #202020;
+  --surface-editor: #1b1b1b;
+  --surface-raised: #252525;
+  --surface-control: #282828;
+  --surface-well: #1b1b1b;
+  --surface-card: #1f1f1f;
+  --surface-menu: #1f1f1f;
+  --surface-menu-hover: rgba(245, 245, 245, 0.06);
+  --surface-mask: rgba(0, 0, 0, 0.48);
+  --surface-mask-strong: rgba(0, 0, 0, 0.58);
+  --surface-hover-bright: rgba(255, 255, 255, 0.18);
+  --surface-hover-strong: rgba(255, 255, 255, 0.28);
+  --surface-danger-outline: rgba(255, 119, 119, 0.38);
 
-  /* Quiet interaction states; selected rows are a step clearer than hover. */
-  --text-primary: #f2f2f3;
-  --text-secondary: #a6a6aa;
-  --text-tertiary: #85858b;
-  --hairline: rgba(255, 255, 255, 0.085);
-  --border-strong: rgba(255, 255, 255, 0.15);
-  --hover: rgba(255, 255, 255, 0.045);
-  --pressed: rgba(255, 255, 255, 0.075);
-  --selection: rgba(255, 255, 255, 0.055);
-  --selection-current: rgba(255, 255, 255, 0.075);
-  --selection-note: rgba(255, 255, 255, 0.105);
+  /* Ink is shared across surfaces; hierarchy comes from measured neutral steps. */
+  --text-primary: #f5f5f5;
+  --text-secondary: #c2c2c7;
+  --text-tertiary: #a1a1a8;
+  --hairline: #383838;
+  --border-strong: #505054;
+  --hover: rgba(245, 245, 245, 0.055);
+  --pressed: rgba(245, 245, 245, 0.09);
+  --selection: rgba(245, 245, 245, 0.06);
+  --selection-current: rgba(245, 245, 245, 0.09);
+  --selection-note: rgba(245, 245, 245, 0.12);
 
-  /* Existing Notty blue remains reserved for action and keyboard focus. */
-  --accent: #2997ff;
-  --accent-hover: #3da4ff;
-  --accent-pressed: #1d87e8;
-  --accent-tint: rgba(41, 151, 255, 0.16);
-  --selection-edge: var(--accent);
+  /* Notty blue stays focused on primary actions, links, and keyboard focus. */
+  --accent: #1084fe;
+  --accent-hover: #3295ff;
+  --accent-pressed: #0874e5;
+  --accent-tint: rgba(16, 132, 254, 0.16);
+  --accent-edge: #459ffe;
+  --focus-ring: #767676;
+  --selection-edge: var(--accent-edge);
 
-  /* Status colors communicate meaning, never surface depth. */
-  --status-danger: #ff7777;
-  --status-danger-wash: rgba(255, 92, 92, 0.14);
-  --status-warning: #ffd27a;
-  --status-warning-wash: rgba(255, 214, 10, 0.16);
-  --status-success: #71d9a4;
+  /* Semantic status colors remain distinct from neutral surfaces. */
+  --status-danger: #ff5667;
+  --status-danger-wash: rgba(255, 86, 103, 0.14);
+  --status-warning: #ff9800;
+  --status-warning-wash: rgba(255, 152, 0, 0.14);
+  --status-success: #38d591;
 
   --radius: 8px;
   --font-ui: "Satoshi", "Atkinson Hyperlegible", sans-serif;
@@ -57,12 +68,12 @@
 
 * {
   box-sizing: border-box;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  scrollbar-color: var(--surface-hover-bright) transparent;
   scrollbar-width: thin;
 }
 
 ::selection {
-  background: rgba(41, 151, 255, 0.35);
+  background: rgba(16, 132, 254, 0.32);
   color: #ffffff;
 }
 
@@ -76,12 +87,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--surface-hover-bright);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: var(--surface-hover-strong);
 }
 
 html,
@@ -105,7 +116,7 @@ body {
 
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -189,9 +200,9 @@ body {
   gap: 7px;
   margin: 4px 4px 8px;
   padding: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--hairline);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--surface-card);
 }
 
 .folder-form input,
@@ -210,7 +221,7 @@ body {
 .folder-form input:focus,
 .folder-rename-inline input:focus {
   border-color: var(--accent);
-  outline: 2px solid rgba(41, 151, 255, 0.22);
+  outline: 2px solid rgba(16, 132, 254, 0.24);
   outline-offset: 1px;
 }
 
@@ -262,7 +273,7 @@ body {
 
 .folder-form-error {
   margin: 0;
-  color: #dedee2;
+  color: var(--text-primary);
   font-size: 0.8125rem;
   line-height: 1.4;
 }
@@ -484,7 +495,7 @@ body {
   padding: 4px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
-  background: var(--surface-raised);
+  background: var(--surface-menu);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
@@ -501,7 +512,7 @@ body {
 }
 
 .item-menu-popup button:hover {
-  background: var(--accent-tint);
+  background: var(--surface-menu-hover);
 }
 
 .item-menu-popup button.is-danger {
@@ -561,7 +572,7 @@ body {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.48);
+  background: var(--surface-mask);
 }
 
 .settings-dialog {
@@ -569,7 +580,7 @@ body {
   padding: 18px 20px 20px;
   border: 1px solid var(--hairline);
   border-radius: 12px;
-  background: var(--surface-raised);
+  background: var(--surface-card);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
 }
 
@@ -632,7 +643,7 @@ body {
   padding: 7px 10px;
   border: 1px solid var(--hairline);
   border-radius: 7px;
-  background: rgba(0, 0, 0, 0.24);
+  background: var(--surface-well);
   color: var(--text-primary);
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   font-size: 12px;
@@ -687,7 +698,7 @@ body {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.48);
+  background: var(--surface-mask);
 }
 
 .move-dialog {
@@ -698,7 +709,7 @@ body {
   padding: 18px 20px 20px;
   border: 1px solid var(--hairline);
   border-radius: 12px;
-  background: var(--surface-raised);
+  background: var(--surface-card);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
 }
 
@@ -723,7 +734,7 @@ body {
   padding: 7px 10px;
   border: 1px solid var(--hairline);
   border-radius: 7px;
-  background: rgba(0, 0, 0, 0.24);
+  background: var(--surface-well);
   color: var(--text-primary);
   font: inherit;
   font-size: 12px;
@@ -811,7 +822,7 @@ body {
   padding: 6px 10px;
   border: 1px solid var(--hairline);
   border-radius: 7px;
-  background: rgba(0, 0, 0, 0.24);
+  background: var(--surface-well);
   color: var(--text-primary);
   font: inherit;
   font-size: 12px;
@@ -871,9 +882,9 @@ body {
 .note-list-search input {
   width: 100%;
   padding: 6px 10px;
-  border: 1px solid var(--hairline);
+  border: 1px solid transparent;
   border-radius: 7px;
-  background: var(--surface-sidebar);
+  background: var(--surface-control);
   color: var(--text-primary);
   font: inherit;
   font-size: 12.5px;
@@ -1015,7 +1026,7 @@ body {
   padding: 2px 7px;
   border: 1px solid var(--hairline);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--surface-control);
   color: var(--text-secondary);
   font-size: 0.75rem;
   font-weight: 500;
@@ -1224,7 +1235,7 @@ body {
   padding: 6px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 9999px;
-  background: rgba(30, 30, 30, 0.75);
+  background: color-mix(in srgb, var(--surface-card) 88%, transparent);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(16px);
   transform: translateX(-50%);
@@ -1432,7 +1443,7 @@ body {
 }
 
 .note-editor-content ul[data-type="taskList"] > li > label input[type="checkbox"]:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
