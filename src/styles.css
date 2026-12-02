@@ -4,29 +4,31 @@
 @import "@fontsource/atkinson-hyperlegible/700.css";
 
 /*
- * Notty — Apple-clean dark theme.
- * 60% surfaces (deep charcoal / neutral darks) · 30% structure & text (soft whites, hairlines)
- * 10% accent (Apple Dark Blue, spent on compose, focus rings, active-row tint).
+ * Notty — dark neutral surfaces; blue reserved for action and keyboard focus.
  */
 
 :root {
-  /* 60% — surfaces */
-  --surface-editor: #1e1e1e;
-  --surface-list: #252526;
-  --surface-sidebar: #1c1c1e;
+  /* Neutral surfaces separate navigation from writing without changing the dark identity. */
+  --surface-editor: #202124;
+  --surface-list: #27282c;
+  --surface-sidebar: #1a1b1e;
+  --surface-raised: #303237;
+  --surface-hover: rgba(255, 255, 255, 0.055);
 
-  /* 30% — structure & text */
-  --text-primary: #f5f5f7;
-  --text-secondary: #8e8e93;
-  --hairline: rgba(255, 255, 255, 0.08);
-  --selection: rgba(255, 255, 255, 0.06);
+  /* Text and separators stay legible against all three surfaces. */
+  --text-primary: #f3f3f5;
+  --text-secondary: #a2a3aa;
+  --hairline: rgba(255, 255, 255, 0.09);
+  --selection: rgba(255, 255, 255, 0.07);
 
-  /* 10% — accent (Apple dark blue) */
+  /* Blue remains the product accent; selection and surfaces use neutral contrast. */
   --accent: #2997ff;
   --accent-hover: #3da4ff;
   --accent-pressed: #1d87e8;
   --accent-tint: rgba(41, 151, 255, 0.16);
-  --selection-current: rgba(255, 255, 255, 0.11);
+  --selection-current: rgba(255, 255, 255, 0.09);
+  --selection-accent: rgba(255, 255, 255, 0.10);
+  --selection-edge: rgba(255, 255, 255, 0.56);
 
   --radius: 8px;
   --font-ui: "Satoshi", "Atkinson Hyperlegible", sans-serif;
@@ -248,7 +250,7 @@ body {
 
 .folder-form-error {
   margin: 0;
-  color: #ff9b9b;
+  color: #dedee2;
   font-size: 0.8125rem;
   line-height: 1.4;
 }
@@ -373,6 +375,7 @@ body {
 
 .sidebar-item.is-active {
   background: var(--selection-current);
+  box-shadow: inset 2px 0 0 var(--selection-edge);
   font-weight: 600;
 }
 
@@ -382,6 +385,7 @@ body {
 
 .sidebar-item-row.is-active {
   background: var(--selection-current);
+  box-shadow: inset 2px 0 0 var(--selection-edge);
 }
 
 @keyframes menu-enter {
@@ -460,7 +464,7 @@ body {
   padding: 4px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
-  background: #2c2c2e;
+  background: var(--surface-raised);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
@@ -481,11 +485,11 @@ body {
 }
 
 .item-menu-popup button.is-danger {
-  color: #ff6b6b;
+  color: #d7d7dc;
 }
 
 .item-menu-popup button.is-danger:hover {
-  background: rgba(255, 92, 92, 0.14);
+  background: rgba(255, 255, 255, 0.09);
 }
 
 .sidebar-empty {
@@ -517,15 +521,15 @@ body {
   height: 16px;
   margin-left: auto;
   border-radius: 50%;
-  background: rgba(255, 214, 10, 0.16);
-  color: #ffd60a;
+  background: rgba(255, 255, 255, 0.10);
+  color: #d8d8dd;
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
 }
 
 .sidebar-item.has-warning svg {
-  color: #ffd60a;
+  color: #d8d8dd;
 }
 
 /* ---------- Settings dialog ---------- */
@@ -545,7 +549,7 @@ body {
   padding: 18px 20px 20px;
   border: 1px solid var(--hairline);
   border-radius: 12px;
-  background: #2c2c2e;
+  background: var(--surface-raised);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
 }
 
@@ -616,7 +620,7 @@ body {
 }
 
 .hotkey-value.is-unavailable {
-  border-color: rgba(255, 107, 107, 0.45);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .hotkey-capture {
@@ -674,7 +678,7 @@ body {
   padding: 18px 20px 20px;
   border: 1px solid var(--hairline);
   border-radius: 12px;
-  background: #2c2c2e;
+  background: var(--surface-raised);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
 }
 
@@ -809,7 +813,7 @@ body {
 }
 
 .settings-error {
-  color: #ff8a8a;
+  color: #dedee2;
 }
 
 
@@ -938,7 +942,8 @@ body {
 }
 
 .note-list-item.is-active {
-  background: var(--selection-current);
+  background: var(--selection-accent);
+  box-shadow: inset 2px 0 0 var(--selection-edge);
 }
 
 .note-list-group + .note-list-group {
@@ -965,8 +970,10 @@ body {
 }
 
 .note-list-item-date {
-  font-size: 11px;
+  font-size: var(--type-caption);
+  line-height: 1.3;
   color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .note-list-item-meta {
@@ -979,12 +986,14 @@ body {
 .note-folder-chip {
   max-width: 14ch;
   overflow: hidden;
-  padding: 1px 6px;
+  padding: 2px 7px;
   border: 1px solid var(--hairline);
   border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
   color: var(--text-secondary);
-  font-size: 10px;
-  line-height: 1.4;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1017,11 +1026,11 @@ body {
 }
 
 .trash-action.is-danger {
-  color: #ff6b6b;
+  color: #d7d7dc;
 }
 
 .trash-action.is-danger:hover {
-  background: rgba(255, 92, 92, 0.14);
+  background: rgba(255, 255, 255, 0.09);
 }
 
 .trash-banner {
@@ -1037,17 +1046,17 @@ body {
 
 .trash-empty-button {
   padding: 4px 9px;
-  border: 1px solid rgba(255, 92, 92, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 6px;
   background: transparent;
-  color: #ff6b6b;
+  color: #d7d7dc;
   font: inherit;
   font-size: 11px;
   cursor: pointer;
 }
 
 .trash-empty-button:hover {
-  background: rgba(255, 92, 92, 0.14);
+  background: rgba(255, 255, 255, 0.09);
 }
 
 .note-list-empty {
@@ -1126,12 +1135,14 @@ body {
 .note-save-status {
   margin: -8px 0 0;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--type-caption);
+  line-height: 1.35;
 }
 
 .note-save-status {
   margin-left: auto;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .note-save-status.is-saving {
@@ -1139,7 +1150,7 @@ body {
 }
 
 .note-save-status.is-attention-needed {
-  color: #ffd60a;
+  color: #e1e1e5;
 }
 
 .note-title {
@@ -1225,11 +1236,11 @@ body {
 }
 
 .editor-dock-button.is-danger {
-  color: #ff6b6b;
+  color: #d7d7dc;
 }
 
 .editor-dock-button.is-danger:hover {
-  background: rgba(255, 92, 92, 0.14);
+  background: rgba(255, 255, 255, 0.09);
 }
 
 .note-editor-dock-separator {
