@@ -123,7 +123,10 @@ export interface WorkspaceController {
   /** Copy a note into the same folder with a new identity and timestamps. */
   readonly duplicateNote: (id: string) => Promise<void>;
   /** Create a folder (nested under the selection) and select it. */
-  readonly createFolder: (name: string) => Promise<string | null>;
+  readonly createFolder: (
+    name: string,
+    parent?: string | null,
+  ) => Promise<string | null>;
   /** Rename a folder in place, keeping its notes. */
   readonly renameFolder: (folder: string, name: string) => Promise<void>;
   /** Delete a folder and the notes beneath it. */
@@ -881,14 +884,15 @@ export function createWorkspace(
     }
   };
 
-  const createFolder = async (name: string): Promise<string | null> => {
+  const createFolder = async (
+    name: string,
+    parent: string | null = state.selectedFolder,
+  ): Promise<string | null> => {
     const segments = folderSegments(name);
     if (segments === null) return null;
-    const relative = segments.join("/");
-    const folder =
-      state.selectedFolder === null
-        ? relative
-        : `${state.selectedFolder}/${relative}`;
+    if (segments.length !== 1) return null;
+    const folder = parent === null ? segments[0] : `${parent}/${segments[0]}`;
+    if (state.folders.includes(folder)) return null;
 
     try {
       await store.createFolder(folder);
