@@ -8,22 +8,27 @@
  */
 
 :root {
-  /* Three distinct neutral planes: navigation, browsing, then the writing surface. */
-  --surface-sidebar: #191a1d;
-  --surface-list: #242529;
-  --surface-editor: #1e1f22;
-  --surface-raised: #303136;
-  --surface-hover: rgba(255, 255, 255, 0.045);
+  /* Zeron-inspired role tokens: deep shell, raised browsing surface, inset reading area. */
+  --surface-shell: #17181a;
+  --surface-sidebar: #1d1e20;
+  --surface-list: #292a2d;
+  --surface-editor: #202123;
+  --surface-raised: #343538;
+  --surface-well: rgba(0, 0, 0, 0.2);
 
-  /* Secondary text stays legible without competing with note content. */
-  --text-primary: #f2f2f4;
-  --text-secondary: #a1a2a9;
+  /* Quiet interaction states; selected rows are a step clearer than hover. */
+  --text-primary: #f2f2f3;
+  --text-secondary: #a6a6aa;
+  --text-tertiary: #85858b;
   --hairline: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --hover: rgba(255, 255, 255, 0.045);
+  --pressed: rgba(255, 255, 255, 0.075);
   --selection: rgba(255, 255, 255, 0.055);
   --selection-current: rgba(255, 255, 255, 0.075);
   --selection-note: rgba(255, 255, 255, 0.105);
 
-  /* Blue is the only chromatic color: actions, keyboard focus, and active edge. */
+  /* Existing Notty blue remains reserved for action and keyboard focus. */
   --accent: #2997ff;
   --accent-hover: #3da4ff;
   --accent-pressed: #1d87e8;
@@ -77,7 +82,7 @@ body,
 #root {
   height: 100%;
   margin: 0;
-  background: var(--surface-editor);
+  background: var(--surface-shell);
   color-scheme: dark;
 }
 
@@ -86,7 +91,7 @@ body {
   font-size: var(--type-ui);
   line-height: var(--leading-compact);
   color: var(--text-primary);
-  background: var(--surface-editor);
+  background: var(--surface-shell);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -370,7 +375,11 @@ body {
 }
 
 .sidebar-item:hover {
-  background: var(--selection);
+  background: var(--hover);
+}
+
+.sidebar-item:active {
+  background: var(--pressed);
 }
 
 .sidebar-item.is-active:hover {
@@ -942,11 +951,16 @@ body {
 }
 
 .note-list-item:hover {
-  background: var(--surface-hover);
+  background: var(--hover);
+}
+
+.note-list-item:active {
+  background: var(--pressed);
 }
 
 .note-list-item.is-active,
-.note-list-item.is-active:hover {
+.note-list-item.is-active:hover,
+.note-list-item.is-active:active {
   background: var(--selection-note);
   box-shadow: inset 2px 0 0 var(--selection-edge);
 }
