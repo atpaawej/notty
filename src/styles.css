@@ -8,27 +8,27 @@
  */
 
 :root {
-  /* Neutral surfaces separate navigation from writing without changing the dark identity. */
-  --surface-editor: #202124;
-  --surface-list: #27282c;
-  --surface-sidebar: #1a1b1e;
-  --surface-raised: #303237;
-  --surface-hover: rgba(255, 255, 255, 0.055);
+  /* Three distinct neutral planes: navigation, browsing, then the writing surface. */
+  --surface-sidebar: #191a1d;
+  --surface-list: #242529;
+  --surface-editor: #1e1f22;
+  --surface-raised: #303136;
+  --surface-hover: rgba(255, 255, 255, 0.045);
 
-  /* Text and separators stay legible against all three surfaces. */
-  --text-primary: #f3f3f5;
-  --text-secondary: #a2a3aa;
-  --hairline: rgba(255, 255, 255, 0.09);
-  --selection: rgba(255, 255, 255, 0.07);
+  /* Secondary text stays legible without competing with note content. */
+  --text-primary: #f2f2f4;
+  --text-secondary: #a1a2a9;
+  --hairline: rgba(255, 255, 255, 0.085);
+  --selection: rgba(255, 255, 255, 0.055);
+  --selection-current: rgba(255, 255, 255, 0.075);
+  --selection-note: rgba(255, 255, 255, 0.105);
 
-  /* Blue remains the product accent; selection and surfaces use neutral contrast. */
+  /* Blue is the only chromatic color: actions, keyboard focus, and active edge. */
   --accent: #2997ff;
   --accent-hover: #3da4ff;
   --accent-pressed: #1d87e8;
   --accent-tint: rgba(41, 151, 255, 0.16);
-  --selection-current: rgba(255, 255, 255, 0.09);
-  --selection-accent: rgba(255, 255, 255, 0.10);
-  --selection-edge: rgba(255, 255, 255, 0.56);
+  --selection-edge: var(--accent);
 
   --radius: 8px;
   --font-ui: "Satoshi", "Atkinson Hyperlegible", sans-serif;
@@ -371,6 +371,10 @@ body {
 
 .sidebar-item:hover {
   background: var(--selection);
+}
+
+.sidebar-item.is-active:hover {
+  background: var(--selection-current);
 }
 
 .sidebar-item.is-active {
@@ -938,11 +942,12 @@ body {
 }
 
 .note-list-item:hover {
-  background: var(--selection);
+  background: var(--surface-hover);
 }
 
-.note-list-item.is-active {
-  background: var(--selection-accent);
+.note-list-item.is-active,
+.note-list-item.is-active:hover {
+  background: var(--selection-note);
   box-shadow: inset 2px 0 0 var(--selection-edge);
 }
 
