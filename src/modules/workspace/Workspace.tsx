@@ -231,7 +231,234 @@ interface FolderEditorState {
   readonly mode: "create" | "rename";
   /** The folder being renamed; `null` while creating a folder. */
   readonly folder: string | null;
+  /** Parent used only when creating a subfolder. */
+  readonly parent: string | null;
   readonly value: string;
+  readonly error?: string;
+}
+
+interface FolderTreeNode {
+  readonly path: string;
+  readonly name: string;
+  readonly children: ReadonlyArray<FolderTreeNode>;
+}
+
+interface MutableFolderNode {
+  readonly path: string;
+  readonly name: string;
+  readonly children: Map<string, MutableFolderNode>;
+}
+
+const makeFolderTree = (
+  folders: ReadonlyArray<string>,
+): ReadonlyArray<FolderTreeNode> => {
+  const roots = new Map<string, MutableFolderNode>();
+  for (const folder of folders) {
+    let siblings = roots;
+    let path = "";
+    for (const name of folder.split("/")) {
+      path = path.length === 0 ? name : `${path}/${name}`;
+      let node = siblings.get(path);
+      if (node === undefined) {
+        node = { path, name, children: new Map() };
+        siblings.set(path, node);
+      }
+      siblings = node.children;
+    }
+  }
+  const freeze = (
+    nodes: Map<string, MutableFolderNode>,
+  ): ReadonlyArray<FolderTreeNode> =>
+    [...nodes.values()]
+      .sort((left, right) => left.name.localeCompare(right.name))
+      .map((node) => ({
+        path: node.path,
+        name: node.name,
+        children: freeze(node.children),
+      }));
+  return freeze(roots);
+};
+
+function FolderEditorForm({
+  editor,
+  onChange,
+  onSubmit,
+  onCancel,
+}: {
+  readonly editor: FolderEditorState;
+  readonly onChange: (value: string) => void;
+  readonly onSubmit: () => void;
+  readonly onCancel: () => void;
+}) {
+  return (
+    <form
+      className="folder-form"
+      aria-label={editor.mode === "create" ? "Create folder" : "Rename folder"}
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit();
+      }}
+    >
+      <input
+        autoFocus
+        value={editor.value}
+        aria-label={editor.mode === "create" ? "New folder name" : "Folder name"}
+        aria-invalid={editor.error ? true : undefined}
+        aria-describedby={editor.error ? "folder-editor-error" : undefined}
+        placeholder={editor.mode === "create" ? "New folder name" : "Folder name"}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            onCancel();
+          }
+        }}
+      />
+      {editor.error ? (
+        <p id="folder-editor-error" className="folder-form-error" role="alert">
+          {editor.error}
+        </p>
+      ) : null}
+      <div className="folder-form-actions">
+        <button className="folder-form-cancel" type="button" onClick={onCancel}>
+          Cancel
+        </button>
+        <button
+          className="folder-form-submit"
+          type="submit"
+          disabled={editor.value.trim().length === 0}
+        >
+          {editor.mode === "create" ? "Create" : "Save"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function FolderTreeRow({
+  node,
+  depth,
+  selectedFolder,
+  selectedView,
+  folderEditor,
+  onSelectFolder,
+  onCreateSubfolder,
+  onRenameFolder,
+  onDeleteFolder,
+  onFolderEditorChange,
+  onFolderEditorSubmit,
+  onFolderEditorCancel,
+}: {
+  readonly node: FolderTreeNode;
+  readonly depth: number;
+  readonly selectedFolder: string | null;
+  readonly selectedView: WorkspaceView;
+  readonly folderEditor: FolderEditorState | null;
+  readonly onSelectFolder: (folder: string | null) => void;
+  readonly onCreateSubfolder: (parent: string) => void;
+  readonly onRenameFolder: (folder: string) => void;
+  readonly onDeleteFolder: (folder: string) => void;
+  readonly onFolderEditorChange: (value: string) => void;
+  readonly onFolderEditorSubmit: () => void;
+  readonly onFolderEditorCancel: () => void;
+}) {
+  const [expanded, setExpanded] = useState(true);
+  const active = node.path === selectedFolder && selectedView === "all";
+  const creatingHere = folderEditor?.mode === "create" && folderEditor.parent === node.path;
+  const renameHere = folderEditor?.mode === "rename" && folderEditor.folder === node.path;
+  const isExpanded = expanded || creatingHere;
+  return (
+    <div
+      className="folder-tree-node"
+      role="treeitem"
+      aria-expanded={node.children.length > 0 ? isExpanded : undefined}
+      aria-selected={active}
+    >
+      <div
+        className={`sidebar-item sidebar-item-row${active ? " is-active" : ""}`}
+        style={{ paddingLeft: 4 + depth * 14 }}
+        title={node.path}
+      >
+        {node.children.length > 0 ? (
+          <button
+            className="folder-disclosure"
+            type="button"
+            aria-label={`${expanded ? "Collapse" : "Expand"} ${node.name}`}
+            onClick={() => setExpanded((value) => !value)}
+          >
+            <span aria-hidden="true">{expanded ? "▾" : "▸"}</span>
+          </button>
+        ) : <span className="folder-disclosure-spacer" />}
+        {renameHere ? (
+          <form
+            className="folder-rename-inline"
+            onSubmit={(event) => {
+              event.preventDefault();
+              onFolderEditorSubmit();
+            }}
+          >
+            <input
+              autoFocus
+              value={folderEditor.value}
+              aria-label={`Rename ${node.name}`}
+              onChange={(event) => onFolderEditorChange(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  onFolderEditorCancel();
+                }
+              }}
+            />
+            <button type="submit" aria-label="Save folder name">Save</button>
+          </form>
+        ) : (
+          <button className="sidebar-item-main" type="button" onClick={() => onSelectFolder(node.path)}>
+            <IconFolder />
+            <span>{node.name}</span>
+          </button>
+        )}
+        {!renameHere ? (
+          <ActionMenu
+            label={node.name}
+            actions={[
+              { label: "New Subfolder", onSelect: () => onCreateSubfolder(node.path) },
+              { label: "Rename", onSelect: () => onRenameFolder(node.path) },
+              { label: "Delete", danger: true, onSelect: () => onDeleteFolder(node.path) },
+            ]}
+          />
+        ) : null}
+      </div>
+      {creatingHere ? (
+        <FolderEditorForm
+          editor={folderEditor}
+          onChange={onFolderEditorChange}
+          onSubmit={onFolderEditorSubmit}
+          onCancel={onFolderEditorCancel}
+        />
+      ) : null}
+      {expanded && node.children.length > 0 ? (
+        <div role="group">
+          {node.children.map((child) => (
+            <FolderTreeRow
+              key={child.path}
+              node={child}
+              depth={depth + 1}
+              selectedFolder={selectedFolder}
+              selectedView={selectedView}
+              folderEditor={folderEditor}
+              onSelectFolder={onSelectFolder}
+              onCreateSubfolder={onCreateSubfolder}
+              onRenameFolder={onRenameFolder}
+              onDeleteFolder={onDeleteFolder}
+              onFolderEditorChange={onFolderEditorChange}
+              onFolderEditorSubmit={onFolderEditorSubmit}
+              onFolderEditorCancel={onFolderEditorCancel}
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function Sidebar({
@@ -244,6 +471,7 @@ function Sidebar({
   onSelectArchive,
   onSelectTrash,
   onCreateFolder,
+  onCreateSubfolder,
   onRenameFolder,
   onDeleteFolder,
   onFolderEditorChange,
@@ -260,6 +488,7 @@ function Sidebar({
   readonly onSelectArchive: () => void;
   readonly onSelectTrash: () => void;
   readonly onCreateFolder: () => void;
+  readonly onCreateSubfolder: (parent: string) => void;
   readonly onRenameFolder: (folder: string) => void;
   readonly onDeleteFolder: (folder: string) => void;
   readonly onFolderEditorChange: (value: string) => void;
@@ -314,70 +543,39 @@ function Sidebar({
           </button>
         </div>
 
-        {folderEditor === null ? null : (
-          <form
-            className="folder-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              onFolderEditorSubmit();
-            }}
-          >
-            <input
-              autoFocus
-              value={folderEditor.value}
-              aria-label={
-                folderEditor.mode === "create" ? "New folder name" : "Folder name"
-              }
-              placeholder={
-                folderEditor.mode === "create" ? "New folder" : "Folder name"
-              }
-              onChange={(event) => onFolderEditorChange(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  event.preventDefault();
-                  onFolderEditorCancel();
-                }
-              }}
-            />
-          </form>
-        )}
+        {folderEditor?.mode === "create" && folderEditor.parent === null ? (
+          <FolderEditorForm
+            editor={folderEditor}
+            onChange={onFolderEditorChange}
+            onSubmit={onFolderEditorSubmit}
+            onCancel={onFolderEditorCancel}
+          />
+        ) : null}
 
-        {folders.length === 0 ? (
-          <p className="sidebar-empty">No folders yet</p>
+        {folders.length === 0 && folderEditor === null ? (
+          <div className="folder-empty-state">
+            <p>No folders yet</p>
+            <button type="button" onClick={onCreateFolder}>Create a folder</button>
+          </div>
         ) : (
-          <div className="folder-tree">
-            {folders.map((folder) => {
-              const depth = folder.split("/").length - 1;
-              const name = folder.split("/").pop() ?? folder;
-              return (
-                <div
-                  key={folder}
-                  className={`sidebar-item sidebar-item-row${folder === selectedFolder && selectedView === "all" ? " is-active" : ""}`}
-                  style={{ paddingLeft: 8 + depth * 14 }}
-                  title={folder}
-                >
-                  <button
-                    className="sidebar-item-main"
-                    type="button"
-                    onClick={() => onSelectFolder(folder)}
-                  >
-                    <IconFolder />
-                    <span>{name}</span>
-                  </button>
-                  <ActionMenu
-                    label={name}
-                    actions={[
-                      { label: "Rename", onSelect: () => onRenameFolder(folder) },
-                      {
-                        label: "Delete",
-                        danger: true,
-                        onSelect: () => onDeleteFolder(folder),
-                      },
-                    ]}
-                  />
-                </div>
-              );
-            })}
+          <div className="folder-tree" role="tree" aria-label="Folders">
+            {makeFolderTree(folders).map((node) => (
+              <FolderTreeRow
+                key={node.path}
+                node={node}
+                depth={0}
+                selectedFolder={selectedFolder}
+                selectedView={selectedView}
+                folderEditor={folderEditor}
+                onSelectFolder={onSelectFolder}
+                onCreateSubfolder={onCreateSubfolder}
+                onRenameFolder={onRenameFolder}
+                onDeleteFolder={onDeleteFolder}
+                onFolderEditorChange={onFolderEditorChange}
+                onFolderEditorSubmit={onFolderEditorSubmit}
+                onFolderEditorCancel={onFolderEditorCancel}
+              />
+            ))}
           </div>
         )}
       </div>
@@ -577,6 +775,27 @@ function NoteList({
 }) {
   const hasQuery = searchQuery.trim().length > 0;
   const isTrash = view === "trash";
+  const pinnedNotes =
+    !hasQuery && !isTrash ? notes.filter((note) => note.pinned) : [];
+  const unpinnedNotes =
+    !hasQuery && !isTrash ? notes.filter((note) => !note.pinned) : notes;
+  const renderNote = (note: NoteSummary) => (
+    <NoteListItem
+      key={note.id}
+      note={note}
+      isActive={note.id === selectedId}
+      isTrash={isTrash}
+      showFolder={showFolder}
+      onSelect={onSelect}
+      onTogglePin={onTogglePin}
+      onDuplicate={onDuplicate}
+      onSetArchived={onSetArchived}
+      onMove={onMove}
+      onTrash={onTrash}
+      onRestore={onRestore}
+      onPurge={onPurge}
+    />
+  );
   return (
     <section className="note-list" aria-label="Note list">
       <header className="note-list-header">
@@ -652,24 +871,21 @@ function NoteList({
           ) : null}
         </div>
       ) : (
-        <div className="note-list-items" role="list">
-          {notes.map((note) => (
-            <NoteListItem
-              key={note.id}
-              note={note}
-              isActive={note.id === selectedId}
-              isTrash={isTrash}
-              showFolder={showFolder}
-              onSelect={onSelect}
-              onTogglePin={onTogglePin}
-              onDuplicate={onDuplicate}
-              onSetArchived={onSetArchived}
-              onMove={onMove}
-              onTrash={onTrash}
-              onRestore={onRestore}
-              onPurge={onPurge}
-            />
-          ))}
+        <div className="note-list-items">
+          {pinnedNotes.length > 0 ? (
+            <section className="note-list-group" aria-label="Pinned notes">
+              <h2 className="note-list-section-title">Pinned</h2>
+              <div role="list">{pinnedNotes.map(renderNote)}</div>
+            </section>
+          ) : null}
+          {unpinnedNotes.length > 0 ? (
+            <section className="note-list-group" aria-label="Notes">
+              {pinnedNotes.length > 0 ? (
+                <h2 className="note-list-section-title">Notes</h2>
+              ) : null}
+              <div role="list">{unpinnedNotes.map(renderNote)}</div>
+            </section>
+          ) : null}
         </div>
       )}
     </section>
@@ -867,8 +1083,26 @@ export function Workspace({ store, attachments, onController, onOpenSettings, ho
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target;
+      const editingText =
+        target instanceof Element &&
+        target.closest("input, textarea, [contenteditable='true']") !== null;
+      const hasModifier = event.ctrlKey || event.metaKey;
+
       if (
-        (event.ctrlKey || event.metaKey) &&
+        hasModifier &&
+        !event.altKey &&
+        event.shiftKey &&
+        event.key.toLowerCase() === "n" &&
+        !editingText
+      ) {
+        event.preventDefault();
+        createFolder();
+        return;
+      }
+
+      if (
+        hasModifier &&
         !event.altKey &&
         !event.shiftKey &&
         event.key.toLowerCase() === "n"
@@ -878,13 +1112,8 @@ export function Workspace({ store, attachments, onController, onOpenSettings, ho
         return;
       }
 
-      const target = event.target;
-      if (
-        target instanceof Element &&
-        target.closest("input, textarea, [contenteditable='true']") !== null
-      ) {
-        return;
-      }
+      if (editingText) return;
+
 
       const current = controller.getState();
       if (current.selectedView === "trash" || current.selectedId === null) {
@@ -930,13 +1159,20 @@ export function Workspace({ store, attachments, onController, onOpenSettings, ho
       : (state.notes.find((note) => note.id === moveTargetId) ??
         state.searchResults.find((note) => note.id === moveTargetId));
 
+  const cancelFolderEditor = () => setFolderEditor(null);
+
   const createFolder = () => {
-    setFolderEditor({ mode: "create", folder: null, value: "" });
+    const parent = state.selectedView === "all" ? state.selectedFolder : null;
+    setFolderEditor({ mode: "create", folder: null, parent, value: "" });
+  };
+
+  const createSubfolder = (parent: string) => {
+    setFolderEditor({ mode: "create", folder: null, parent, value: "" });
   };
 
   const renameFolder = (folder: string) => {
     const current = folder.split("/").pop() ?? folder;
-    setFolderEditor({ mode: "rename", folder, value: current });
+    setFolderEditor({ mode: "rename", folder, parent: null, value: current });
   };
 
   const deleteFolder = (folder: string) => {
@@ -948,13 +1184,24 @@ export function Workspace({ store, attachments, onController, onOpenSettings, ho
 
   const submitFolder = () => {
     if (folderEditor === null) return;
-    const name = folderEditor.value;
-    if (folderEditor.mode === "create") {
-      void controller.createFolder(name);
-    } else if (folderEditor.folder !== null) {
-      void controller.renameFolder(folderEditor.folder, name);
+    const name = folderEditor.value.trim();
+    if (name.length === 0) {
+      setFolderEditor({ ...folderEditor, error: "Enter a folder name." });
+      return;
     }
-    setFolderEditor(null);
+    if (folderEditor.mode === "create") {
+      void controller
+        .createFolder(name, folderEditor.parent)
+        .then((created) => {
+          if (created === null) {
+            setFolderEditor({ ...folderEditor, error: "A folder with that name already exists, or the name is not allowed." });
+            return;
+          }
+          setFolderEditor(null);
+        });
+    } else if (folderEditor.folder !== null) {
+      void controller.renameFolder(folderEditor.folder, name).then(() => setFolderEditor(null));
+    }
   };
 
   const moveNote = (folder: string) => {
@@ -1026,6 +1273,7 @@ export function Workspace({ store, attachments, onController, onOpenSettings, ho
         onSelectArchive={controller.selectArchive}
         onSelectTrash={() => void controller.selectTrash()}
         onCreateFolder={createFolder}
+        onCreateSubfolder={createSubfolder}
         onRenameFolder={renameFolder}
         onDeleteFolder={deleteFolder}
         onFolderEditorChange={(value) =>
@@ -1034,7 +1282,7 @@ export function Workspace({ store, attachments, onController, onOpenSettings, ho
           )
         }
         onFolderEditorSubmit={submitFolder}
-        onFolderEditorCancel={() => setFolderEditor(null)}
+        onFolderEditorCancel={cancelFolderEditor}
         onOpenSettings={onOpenSettings}
       />
       <NoteList

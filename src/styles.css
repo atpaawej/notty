@@ -1,43 +1,79 @@
+@import url("https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap");
 @import "@fontsource/atkinson-hyperlegible/400.css";
 @import "@fontsource/atkinson-hyperlegible/400-italic.css";
 @import "@fontsource/atkinson-hyperlegible/700.css";
 
 /*
- * Notty — Apple-clean dark theme.
- * 60% surfaces (deep charcoal / neutral darks) · 30% structure & text (soft whites, hairlines)
- * 10% accent (Apple Dark Blue, spent on compose, focus rings, active-row tint).
+ * Notty — dark neutral surfaces; blue reserved for action and keyboard focus.
  */
 
 :root {
-  /* 60% — surfaces */
-  --surface-editor: #1e1e1e;
-  --surface-list: #252526;
-  --surface-sidebar: #1c1c1e;
+  /* Duskbot-inspired dark family: a black frame around progressively raised planes. */
+  --surface-shell: #121212;
+  --surface-sidebar: #171717;
+  --surface-list: #202020;
+  --surface-editor: #1b1b1b;
+  --surface-raised: #252525;
+  --surface-control: #282828;
+  --surface-well: #1b1b1b;
+  --surface-card: #1f1f1f;
+  --surface-menu: #1f1f1f;
+  --surface-menu-hover: rgba(245, 245, 245, 0.06);
+  --surface-mask: rgba(0, 0, 0, 0.48);
+  --surface-mask-strong: rgba(0, 0, 0, 0.58);
+  --surface-hover-bright: rgba(255, 255, 255, 0.18);
+  --surface-hover-strong: rgba(255, 255, 255, 0.28);
+  --surface-danger-outline: rgba(255, 119, 119, 0.38);
 
-  /* 30% — structure & text */
-  --text-primary: #f5f5f7;
-  --text-secondary: #8e8e93;
-  --hairline: rgba(255, 255, 255, 0.08);
-  --selection: rgba(255, 255, 255, 0.06);
+  /* Ink is shared across surfaces; hierarchy comes from measured neutral steps. */
+  --text-primary: #f5f5f5;
+  --text-secondary: #c2c2c7;
+  --text-tertiary: #a1a1a8;
+  --hairline: #383838;
+  --border-strong: #505054;
+  --hover: rgba(245, 245, 245, 0.055);
+  --pressed: rgba(245, 245, 245, 0.09);
+  --selection: rgba(245, 245, 245, 0.06);
+  --selection-current: rgba(245, 245, 245, 0.09);
+  --selection-note: rgba(245, 245, 245, 0.12);
 
-  /* 10% — accent (Apple dark blue) */
-  --accent: #2997ff;
-  --accent-hover: #3da4ff;
-  --accent-pressed: #1d87e8;
-  --accent-tint: rgba(41, 151, 255, 0.16);
+  /* Notty blue stays focused on primary actions, links, and keyboard focus. */
+  --accent: #1084fe;
+  --accent-hover: #3295ff;
+  --accent-pressed: #0874e5;
+  --accent-tint: rgba(16, 132, 254, 0.16);
+  --accent-edge: #459ffe;
+  --focus-ring: #767676;
+  --selection-edge: var(--accent-edge);
+
+  /* Semantic status colors remain distinct from neutral surfaces. */
+  --status-danger: #ff5667;
+  --status-danger-wash: rgba(255, 86, 103, 0.14);
+  --status-warning: #ff9800;
+  --status-warning-wash: rgba(255, 152, 0, 0.14);
+  --status-success: #38d591;
 
   --radius: 8px;
+  --font-ui: "Satoshi", "Atkinson Hyperlegible", sans-serif;
+  --font-code: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --type-caption: 0.8125rem;
+  --type-ui: 0.875rem;
+  --type-body: 1rem;
+  --type-title: 1.5rem;
+  --leading-compact: 1.25;
+  --leading-body: 1.55;
   color-scheme: dark;
 }
 
 * {
   box-sizing: border-box;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  scrollbar-color: var(--surface-hover-bright) transparent;
   scrollbar-width: thin;
 }
 
 ::selection {
-  background: rgba(41, 151, 255, 0.35);
+  background: rgba(16, 132, 254, 0.32);
   color: #ffffff;
 }
 
@@ -51,12 +87,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--surface-hover-bright);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: var(--surface-hover-strong);
 }
 
 html,
@@ -64,22 +100,23 @@ body,
 #root {
   height: 100%;
   margin: 0;
-  background: var(--surface-editor);
+  background: var(--surface-shell);
   color-scheme: dark;
 }
 
 body {
-  font-family: "Atkinson Hyperlegible", sans-serif;
-  font-size: 13px;
-  line-height: 1.4;
+  font-family: var(--font-ui);
+  font-size: var(--type-ui);
+  line-height: var(--leading-compact);
   color: var(--text-primary);
-  background: var(--surface-editor);
+  background: var(--surface-shell);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
+
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -120,9 +157,9 @@ body {
 }
 
 .sidebar-heading {
-  margin: 0 8px 4px;
-  font-size: 11px;
-  font-weight: 600;
+  margin: 0 8px 5px;
+  font-size: var(--type-caption);
+  font-weight: 500;
   color: var(--text-secondary);
 }
 
@@ -159,18 +196,149 @@ body {
 }
 
 .folder-form {
-  margin: 0 6px 4px;
+  display: grid;
+  gap: 7px;
+  margin: 4px 4px 8px;
+  padding: 9px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--surface-card);
 }
 
-.folder-form input {
+.folder-form input,
+.folder-rename-inline input {
   width: 100%;
-  padding: 4px 7px;
-  border: 1px solid var(--accent);
-  border-radius: 5px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
   background: var(--surface-list);
   color: var(--text-primary);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.875rem;
+}
+
+.folder-form input:focus,
+.folder-rename-inline input:focus {
+  border-color: var(--accent);
+  outline: 2px solid rgba(16, 132, 254, 0.24);
+  outline-offset: 1px;
+}
+
+.folder-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.folder-form-actions button,
+.folder-rename-inline button,
+.folder-empty-state button {
+  min-height: 26px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.folder-form-cancel {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.folder-form-cancel:hover {
+  background: var(--selection);
+  color: var(--text-primary);
+}
+
+.folder-form-submit,
+.folder-rename-inline button,
+.folder-empty-state button {
+  background: var(--accent);
+  color: white;
+}
+
+.folder-form-submit:hover:not(:disabled),
+.folder-rename-inline button:hover,
+.folder-empty-state button:hover {
+  background: var(--accent-hover);
+}
+
+.folder-form-submit:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.folder-form-error {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.folder-empty-state {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin: 4px 8px;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.folder-empty-state p {
+  margin: 0;
+}
+
+.folder-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.folder-tree-node {
+  min-width: 0;
+}
+
+.folder-disclosure,
+.folder-disclosure-spacer {
+  display: grid;
+  flex: 0 0 14px;
+  place-items: center;
+  width: 14px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.folder-disclosure:hover {
+  color: var(--text-primary);
+}
+
+.folder-rename-inline {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+
+.folder-rename-inline button {
+  flex-shrink: 0;
+}
+
+.folder-form + .folder-tree { margin-top: 2px; }
+
+.folder-tree [role="group"] {
+  min-width: 0;
 }
 
 .folder-tree {
@@ -225,16 +393,30 @@ body {
 }
 
 .sidebar-item:hover {
-  background: var(--selection);
+  background: var(--hover);
+}
+
+.sidebar-item:active {
+  background: var(--pressed);
+}
+
+.sidebar-item.is-active:hover {
+  background: var(--selection-current);
 }
 
 .sidebar-item.is-active {
-  background: var(--accent-tint);
+  background: var(--selection-current);
+  box-shadow: inset 2px 0 0 var(--selection-edge);
   font-weight: 600;
 }
 
 .sidebar-item.is-active svg {
   color: var(--accent);
+}
+
+.sidebar-item-row.is-active {
+  background: var(--selection-current);
+  box-shadow: inset 2px 0 0 var(--selection-edge);
 }
 
 @keyframes menu-enter {
@@ -313,7 +495,7 @@ body {
   padding: 4px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
-  background: #2c2c2e;
+  background: var(--surface-menu);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
@@ -330,15 +512,15 @@ body {
 }
 
 .item-menu-popup button:hover {
-  background: var(--accent-tint);
+  background: var(--surface-menu-hover);
 }
 
 .item-menu-popup button.is-danger {
-  color: #ff6b6b;
+  color: var(--status-danger);
 }
 
 .item-menu-popup button.is-danger:hover {
-  background: rgba(255, 92, 92, 0.14);
+  background: var(--status-danger-wash);
 }
 
 .sidebar-empty {
@@ -370,15 +552,15 @@ body {
   height: 16px;
   margin-left: auto;
   border-radius: 50%;
-  background: rgba(255, 214, 10, 0.16);
-  color: #ffd60a;
+  background: var(--status-warning-wash);
+  color: var(--status-warning);
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
 }
 
 .sidebar-item.has-warning svg {
-  color: #ffd60a;
+  color: var(--status-warning);
 }
 
 /* ---------- Settings dialog ---------- */
@@ -390,7 +572,7 @@ body {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.48);
+  background: var(--surface-mask);
 }
 
 .settings-dialog {
@@ -398,7 +580,7 @@ body {
   padding: 18px 20px 20px;
   border: 1px solid var(--hairline);
   border-radius: 12px;
-  background: #2c2c2e;
+  background: var(--surface-card);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
 }
 
@@ -461,7 +643,7 @@ body {
   padding: 7px 10px;
   border: 1px solid var(--hairline);
   border-radius: 7px;
-  background: rgba(0, 0, 0, 0.24);
+  background: var(--surface-well);
   color: var(--text-primary);
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   font-size: 12px;
@@ -469,7 +651,7 @@ body {
 }
 
 .hotkey-value.is-unavailable {
-  border-color: rgba(255, 107, 107, 0.45);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .hotkey-capture {
@@ -516,7 +698,7 @@ body {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.48);
+  background: var(--surface-mask);
 }
 
 .move-dialog {
@@ -527,7 +709,7 @@ body {
   padding: 18px 20px 20px;
   border: 1px solid var(--hairline);
   border-radius: 12px;
-  background: #2c2c2e;
+  background: var(--surface-card);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
 }
 
@@ -552,7 +734,7 @@ body {
   padding: 7px 10px;
   border: 1px solid var(--hairline);
   border-radius: 7px;
-  background: rgba(0, 0, 0, 0.24);
+  background: var(--surface-well);
   color: var(--text-primary);
   font: inherit;
   font-size: 12px;
@@ -640,7 +822,7 @@ body {
   padding: 6px 10px;
   border: 1px solid var(--hairline);
   border-radius: 7px;
-  background: rgba(0, 0, 0, 0.24);
+  background: var(--surface-well);
   color: var(--text-primary);
   font: inherit;
   font-size: 12px;
@@ -662,7 +844,7 @@ body {
 }
 
 .settings-error {
-  color: #ff8a8a;
+  color: var(--status-danger);
 }
 
 
@@ -680,14 +862,17 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 14px 12px 16px;
+  min-height: 58px;
+  padding: 14px 14px 8px 16px;
 }
 
 .note-list-header h1 {
   margin: 0;
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
 .note-list-search {
@@ -697,9 +882,9 @@ body {
 .note-list-search input {
   width: 100%;
   padding: 6px 10px;
-  border: 1px solid var(--hairline);
+  border: 1px solid transparent;
   border-radius: 7px;
-  background: var(--surface-sidebar);
+  background: var(--surface-control);
   color: var(--text-primary);
   font: inherit;
   font-size: 12.5px;
@@ -784,11 +969,33 @@ body {
 }
 
 .note-list-item:hover {
-  background: var(--selection);
+  background: var(--hover);
 }
 
-.note-list-item.is-active {
-  background: var(--accent-tint);
+.note-list-item:active {
+  background: var(--pressed);
+}
+
+.note-list-item.is-active,
+.note-list-item.is-active:hover,
+.note-list-item.is-active:active {
+  background: var(--selection-note);
+  box-shadow: inset 2px 0 0 var(--selection-edge);
+}
+
+.note-list-group + .note-list-group {
+  margin-top: 3px;
+  padding-top: 5px;
+  border-top: 1px solid var(--hairline);
+}
+
+.note-list-section-title {
+  margin: 0;
+  padding: 6px 10px 4px;
+  color: var(--text-secondary);
+  font-size: var(--type-caption);
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .note-list-item-title {
@@ -800,8 +1007,10 @@ body {
 }
 
 .note-list-item-date {
-  font-size: 11px;
+  font-size: var(--type-caption);
+  line-height: 1.3;
   color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .note-list-item-meta {
@@ -814,12 +1023,14 @@ body {
 .note-folder-chip {
   max-width: 14ch;
   overflow: hidden;
-  padding: 1px 6px;
+  padding: 2px 7px;
   border: 1px solid var(--hairline);
   border-radius: 999px;
+  background: var(--surface-control);
   color: var(--text-secondary);
-  font-size: 10px;
-  line-height: 1.4;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -852,11 +1063,11 @@ body {
 }
 
 .trash-action.is-danger {
-  color: #ff6b6b;
+  color: var(--status-danger);
 }
 
 .trash-action.is-danger:hover {
-  background: rgba(255, 92, 92, 0.14);
+  background: var(--status-danger-wash);
 }
 
 .trash-banner {
@@ -872,17 +1083,17 @@ body {
 
 .trash-empty-button {
   padding: 4px 9px;
-  border: 1px solid rgba(255, 92, 92, 0.35);
+  border: 1px solid rgba(255, 119, 119, 0.38);
   border-radius: 6px;
   background: transparent;
-  color: #ff6b6b;
+  color: var(--status-danger);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
 }
 
 .trash-empty-button:hover {
-  background: rgba(255, 92, 92, 0.14);
+  background: var(--status-danger-wash);
 }
 
 .note-list-empty {
@@ -961,12 +1172,14 @@ body {
 .note-save-status {
   margin: -8px 0 0;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--type-caption);
+  line-height: 1.35;
 }
 
 .note-save-status {
   margin-left: auto;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .note-save-status.is-saving {
@@ -974,7 +1187,7 @@ body {
 }
 
 .note-save-status.is-attention-needed {
-  color: #ffd60a;
+  color: var(--status-danger);
 }
 
 .note-title {
@@ -986,10 +1199,11 @@ body {
   color: var(--text-primary);
   caret-color: var(--accent);
   font: inherit;
-  font-size: 26px;
+  font-size: 1.625rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   line-height: 1.2;
+  text-wrap: balance;
 }
 
 .note-title.is-placeholder {
@@ -1021,7 +1235,7 @@ body {
   padding: 6px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 9999px;
-  background: rgba(30, 30, 30, 0.75);
+  background: color-mix(in srgb, var(--surface-card) 88%, transparent);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(16px);
   transform: translateX(-50%);
@@ -1059,11 +1273,11 @@ body {
 }
 
 .editor-dock-button.is-danger {
-  color: #ff6b6b;
+  color: var(--status-danger);
 }
 
 .editor-dock-button.is-danger:hover {
-  background: rgba(255, 92, 92, 0.14);
+  background: var(--status-danger-wash);
 }
 
 .note-editor-dock-separator {
@@ -1111,11 +1325,14 @@ body {
 
 .note-editor-content {
   min-height: 60vh;
+  /* Keep reading measure near the comfortable 60–75 character range. */
+  max-width: 70ch;
   /* Clear the floating dock so the last line is never hidden behind it. */
   padding-bottom: 96px;
   outline: none;
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  text-wrap: pretty;
   color: var(--text-primary);
   caret-color: var(--accent);
 }
@@ -1157,6 +1374,18 @@ body {
 
 .note-editor-content h3 {
   font-size: 15px;
+}
+
+.note-editor-content h1,
+.note-editor-content h2,
+.note-editor-content h3,
+.note-editor-content strong {
+  font-weight: 700;
+}
+
+.note-editor-content a {
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
 }
 
 .note-editor-content ul,
@@ -1214,7 +1443,7 @@ body {
 }
 
 .note-editor-content ul[data-type="taskList"] > li > label input[type="checkbox"]:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -1284,7 +1513,7 @@ body {
 }
 
 .note-editor-content code {
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-family: var(--font-code);
   font-size: 0.9em;
   background: rgba(255, 255, 255, 0.08);
   padding: 0.15em 0.35em;
@@ -1292,7 +1521,7 @@ body {
 }
 
 .note-editor-content pre {
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-family: var(--font-code);
   font-size: 0.9em;
   background: rgba(0, 0, 0, 0.3);
   border: 1px solid var(--hairline);

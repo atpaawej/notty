@@ -697,6 +697,21 @@ describe("folders", () => {
     );
   });
 
+  it("creates a requested subfolder and rejects duplicate folder names", async () => {
+    const workspace = createWorkspace(makeStore(vaultRoot), options());
+    await workspace.ready;
+
+    await workspace.createFolder("Work", null);
+    const nested = await workspace.createFolder("Projects", "Work");
+    expect(nested).toBe("Work/Projects");
+    expect(workspace.getState().selectedFolder).toBe("Work/Projects");
+    expect(workspace.getState().folders).toEqual(["Work", "Work/Projects"]);
+
+    const duplicate = await workspace.createFolder("Projects", "Work");
+    expect(duplicate).toBeNull();
+    expect(workspace.getState().folders).toEqual(["Work", "Work/Projects"]);
+  });
+
   it("moves a note between folders and back again", async () => {
     const store = makeStore(vaultRoot);
     const workspace = createWorkspace(store, options());
